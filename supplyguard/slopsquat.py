@@ -26,7 +26,9 @@ from . import pypi
 from .parser import normalize
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-DEFAULT_MODEL = os.environ.get("SUPPLYGUARD_MODEL", "llama-3.3-70b-versatile")
+DEFAULT_MODEL = os.environ.get("SUPPLYGUARD_MODEL", "openai/gpt-oss-120b")
+RETRY_STATUSES = {429, 500, 502, 503, 504}
+MAX_ATTEMPTS = 8
 DEFAULT_TEMPERATURE = 0.7
 
 PROMPTS: dict[str, str] = {
@@ -84,9 +86,27 @@ def _chat(
         headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json",
                  "User-Agent": pypi.USER_AGENT},
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        content = json.load(resp)["choices"][0]["message"]["content"]
-    return content, prompt
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                content = json.load(resp)["choices"][0]["message"]["content"]
+            return content, prompt
+        except urllib.error.HTTPError as exc:
+            if exc.code not in RETRY_STATUSES or attempt == MAX_ATTEMPTS:
+                raise
+            time.sleep(_retry_delay(exc, attempt))
+    raise AssertionError("unreachable")
+
+
+def _retry_delay(exc: urllib.error.HTTPError, attempt: int) -> float:
+    """Seconds to wait before retrying: honour Retry-After, else back off."""
+    header = exc.headers.get("Retry-After") if exc.headers else None
+    try:
+        if header is not None:
+            return min(max(float(header), 0.5), 120.0)
+    except ValueError:
+        pass
+    return min(2.0 ** attempt, 60.0)
 
 
 def ask_llm_raw(

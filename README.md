@@ -201,13 +201,17 @@ ortam değişkeni olarak tanımlayın (anahtarı **asla** koda veya repoya koyma
 
 ```powershell
 $env:GROQ_API_KEY = "..."
-supplyguard slopcheck --tasks eval/tasks_en.txt --model llama-3.3-70b-versatile `
-  --variant plain --variant cautious --temperature 0.0,0.7,1.0 --repeats 3 `
-  --out eval/results/llm_en.jsonl
+supplyguard slopcheck --tasks eval/tasks_en.txt --model openai/gpt-oss-120b `
+  --variant plain --variant cautious --temperature 0.0,0.7,1.0 --repeats 2 `
+  --out eval/results/llm_en_gptoss120b.jsonl
 ```
 
 - Her çağrı için ham yanıt, prompt, model, varyant, sıcaklık, tekrar ve süre
   JSONL'e yazılır; hata alan çağrılar deneyi durdurmaz.
+- HTTP 429/5xx yanıtlarında `Retry-After` başlığına uyularak yeniden denenir.
+  Groq ücretsiz katmanı model başına günde 1.000 istek ve 200.000 token ile
+  sınırlıdır; akıl yürütme token'ı harcayan `gpt-oss-120b` ile 720 çağrı
+  yaklaşık 11 saat sürdü.
 - Türkçe görevler: `eval/tasks_tr.txt`.
 - Tek seferlik özet: `--out` vermeden `--csv reports/slop.csv`.
 
@@ -222,6 +226,52 @@ Analiz, her benzersiz ismi PyPI'da bir kez doğrular (`.supplyguard_cache/`) ve
 şunları raporlar: çağrı başına halüsinasyon oranı, benzersiz isim oranı,
 şüpheli (yeni/az sürümlü) öneriler, en sık uydurulan isimler ve varsa OSV
 `MAL-*` eşleşmeleri.
+
+### Sonuçlar (Kasım 2026)
+
+İki model (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`) × iki dil (30 İngilizce,
+30 Türkçe görev) × 2 prompt (`plain`, `cautious`) × 3 sıcaklık (0.0, 0.7, 1.0)
+× 2 tekrar = **1.440 çağrı** (1 API hatası). Önerilen 458 benzersiz isim
+PyPI'da doğrulandı. **Halüsinasyon oranı** = en az bir var olmayan paket içeren
+yanıtların oranı (%95 Wilson GA).
+
+| Model | Dil | Çağrı | Öneri/çağrı | Halüsinasyon oranı | Uydurma / benzersiz isim |
+|---|---|---|---|---|---|
+| gpt-oss-120b | EN | 360 | 7.6 | 0.103 [0.075–0.138] | 19 / 288 |
+| gpt-oss-120b | TR | 359 | 7.5 | 0.103 [0.076–0.139] | 24 / 276 |
+| qwen3.8-27b | EN | 360 | 3.5 | 0.081 [0.057–0.113] | 29 / 187 |
+| qwen3.8-27b | TR | 360 | 3.0 | 0.053 [0.034–0.081] | 13 / 180 |
+| **Toplam** | | **1.439** | **5.4** | **0.085 [0.071–0.100]** | **65 / 458** |
+
+| Etken | Halüsinasyon oranı |
+|---|---|
+| `plain` → `cautious` prompt | 0.096 → 0.074 (gpt-oss: 0.122 → 0.084) |
+| Sıcaklık 0.0 → 0.7 → 1.0 | 0.075 → 0.083 → 0.096 (qwen: 0.046 → 0.058 → 0.096) |
+| İngilizce → Türkçe | 0.092 → 0.078 |
+
+Bulgular:
+
+- **Yanıtların ~%8.5'i en az bir var olmayan paket içeriyor.** Bu, kurulum
+  öncesi isim doğrulamanın gerekliliğini doğrudan gösterir.
+- **Uydurmalar tekrarlanıyor.** 65 uydurma ismin 17'si üç veya daha fazla kez,
+  5'i her iki model tarafından önerildi: `dji-sdk` (24), `iban` (19),
+  `tckimlik` (16), `iban-validator` (15), `python-iban` (12). Bu isimlerin
+  hepsinin PyPI'da olmadığı (HTTP 404) doğrudan kontrol edildi; bir saldırgan
+  için tahmin edilebilir kayıt hedefleridir. Hiçbiri OSV `MAL-*` kaydıyla
+  eşleşmedi.
+- **Niş ve yerel görevler riski taşıyor.** DJI drone ve IBAN görevlerinde
+  yanıtların %67'si, T.C. kimlik doğrulamada %38'i uydurma içeriyor;
+  30 İngilizce görevin 16'sında hiç uydurma yok.
+- **`cautious` prompt yardımcı oluyor ama yeterli değil:** gpt-oss'ta oran
+  0.122'den 0.084'e iniyor (GA'lar sınırda örtüşüyor), qwen'de belirgin fark yok.
+- **Sıcaklık** özellikle qwen'de oranı yaklaşık iki katına çıkarıyor.
+- **Dil:** Türkçe görevlerde uydurma daha fazla değil; qwen-TR en düşük oranı
+  verdi (Türkçede daha az paket öneriyor).
+
+Sınırlama: `os` ve `tracemalloc` gibi standart kütüphane modülleri PyPI'da
+olmadığı için uydurma sayılıyor; bunları dışlamak toplam oranı 0.085'ten
+0.084'e indiriyor. Görevler kasıtlı olarak niş alanlar içerdiğinden oranlar
+genel kullanımın üst sınırı olarak okunmalıdır.
 
 ## CI ve pre-commit
 

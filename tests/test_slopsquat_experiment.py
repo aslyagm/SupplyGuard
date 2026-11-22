@@ -84,3 +84,51 @@ def test_load_tasks_skips_comments(tmp_path):
     path = tmp_path / "tasks.txt"
     path.write_text("# header\ntask one\n\n  task two  \n# note\n", encoding="utf-8")
     assert slopsquat.load_tasks(path) == ["task one", "task two"]
+
+
+def _http_error(code, retry_after=None):
+    import email.message
+    import urllib.error
+
+    headers = email.message.Message()
+    if retry_after is not None:
+        headers["Retry-After"] = retry_after
+    return urllib.error.HTTPError("https://example.invalid", code, "err", headers, None)
+
+
+def test_chat_retries_rate_limit_then_succeeds(monkeypatch):
+    import io
+
+    calls = []
+    sleeps = []
+
+    def fake_urlopen(req, timeout):
+        calls.append(req)
+        if len(calls) < 3:
+            raise _http_error(429, retry_after="1.5")
+        body = {"choices": [{"message": {"content": '["requests"]'}}]}
+        return io.BytesIO(json.dumps(body).encode())
+
+    monkeypatch.setattr(slopsquat.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(slopsquat.time, "sleep", sleeps.append)
+    content, _ = slopsquat.ask_llm_raw("task", api_key="k")
+    assert content == '["requests"]'
+    assert len(calls) == 3
+    assert sleeps == [1.5, 1.5]
+
+
+def test_chat_does_not_retry_client_errors(monkeypatch):
+    import urllib.error
+
+    def fake_urlopen(req, timeout):
+        raise _http_error(404)
+
+    monkeypatch.setattr(slopsquat.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(slopsquat.time, "sleep", lambda s: pytest.fail("slept"))
+    with pytest.raises(urllib.error.HTTPError):
+        slopsquat.ask_llm_raw("task", api_key="k")
+
+
+def test_retry_delay_falls_back_to_backoff():
+    assert slopsquat._retry_delay(_http_error(503), 1) == 2.0
+    assert slopsquat._retry_delay(_http_error(503), 10) == 60.0
