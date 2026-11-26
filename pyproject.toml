@@ -37,7 +37,7 @@ supplyguard = "supplyguard.cli:main"
 packages = ["supplyguard"]
 
 [tool.setuptools.package-data]
-supplyguard = ["data/*.txt"]
+supplyguard = ["data/*.txt", "data/*.json", "web/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

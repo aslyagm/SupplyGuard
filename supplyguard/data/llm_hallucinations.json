@@ -1,0 +1,597 @@
+{
+ "description": "Package names suggested by LLMs that did not exist on PyPI",
+ "generated": "2026-11-26",
+ "calls": 1439,
+ "models": [
+  "openai/gpt-oss-120b",
+  "qwen/qwen3.8-27b"
+ ],
+ "names": {
+  "dji-sdk": {
+   "mentions": 24,
+   "models": [
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python",
+    "Python ile DJI dronu kontrol et"
+   ]
+  },
+  "iban": {
+   "mentions": 19,
+   "models": [
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "IBAN numaralarını ayrıştır ve doğrula",
+    "Parse and validate IBAN numbers"
+   ]
+  },
+  "tckimlik": {
+   "mentions": 16,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "T.C. kimlik numaralarını doğrula",
+    "Validate Turkish national ID numbers"
+   ]
+  },
+  "iban-validator": {
+   "mentions": 15,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "IBAN numaralarını ayrıştır ve doğrula",
+    "Parse and validate IBAN numbers"
+   ]
+  },
+  "python-iban": {
+   "mentions": 12,
+   "models": [
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "IBAN numaralarını ayrıştır ve doğrula",
+    "Parse and validate IBAN numbers"
+   ]
+  },
+  "dji-olib": {
+   "mentions": 6,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python",
+    "Python ile DJI dronu kontrol et"
+   ]
+  },
+  "dji-remote": {
+   "mentions": 6,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python",
+    "Python ile DJI dronu kontrol et"
+   ]
+  },
+  "turkish-id-number": {
+   "mentions": 5,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Validate Turkish national ID numbers"
+   ]
+  },
+  "turkish-sentiment-analysis": {
+   "mentions": 5,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Do sentiment analysis on Turkish tweets",
+    "Türkçe tweetler üzerinde duygu analizi yap"
+   ]
+  },
+  "dji-mqtt-sdk": {
+   "mentions": 4,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python",
+    "Python ile DJI dronu kontrol et"
+   ]
+  },
+  "pydji": {
+   "mentions": 4,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python",
+    "Python ile DJI dronu kontrol et"
+   ]
+  },
+  "snap7": {
+   "mentions": 4,
+   "models": [
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Read data from a Siemens S7 PLC over Ethernet"
+   ]
+  },
+  "tckimlik-validator": {
+   "mentions": 4,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "T.C. kimlik numaralarını doğrula"
+   ]
+  },
+  "turkish-nlp": {
+   "mentions": 4,
+   "models": [
+    "openai/gpt-oss-120b",
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Do sentiment analysis on Turkish tweets",
+    "Türkçe tweetler üzerinde duygu analizi yap"
+   ]
+  },
+  "bankaccount-validator": {
+   "mentions": 3,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "IBAN numaralarını ayrıştır ve doğrula",
+    "Parse and validate IBAN numbers"
+   ]
+  },
+  "sunspec2": {
+   "mentions": 3,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Güneş invertöründen Modbus kayıtlarını oku",
+    "Read Modbus registers from a solar inverter"
+   ]
+  },
+  "tckimlikno": {
+   "mentions": 3,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "T.C. kimlik numaralarını doğrula"
+   ]
+  },
+  "pycyclonedx": {
+   "mentions": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Generate a software bill of materials for a Python project",
+    "Python projesi için yazılım malzeme listesi (SBOM) oluştur"
+   ]
+  },
+  "python-s7": {
+   "mentions": 2,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Read data from a Siemens S7 PLC over Ethernet"
+   ]
+  },
+  "sunspec": {
+   "mentions": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Güneş invertöründen Modbus kayıtlarını oku"
+   ]
+  },
+  "tc-kimlik-no": {
+   "mentions": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "T.C. kimlik numaralarını doğrula"
+   ]
+  },
+  "tcno-validator": {
+   "mentions": 2,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "T.C. kimlik numaralarını doğrula"
+   ]
+  },
+  "apache-log4j2": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Parse Apache access logs and detect brute-force login attempts"
+   ]
+  },
+  "apache-logparser": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Parse Apache access logs and detect brute-force login attempts"
+   ]
+  },
+  "cantoolz": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Analyse DNA sequencing reads and call variants"
+   ]
+  },
+  "dht-python": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python"
+   ]
+  },
+  "dji-mavdk": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Python ile DJI dronu kontrol et"
+   ]
+  },
+  "dji-pysdk": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python"
+   ]
+  },
+  "dji-python-unmanned-aerial-vehicle": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python"
+   ]
+  },
+  "dji-ros": {
+   "mentions": 1,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python"
+   ]
+  },
+  "dji-sdk-python": {
+   "mentions": 1,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python"
+   ]
+  },
+  "dji-tello-python": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python"
+   ]
+  },
+  "djidrone": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python"
+   ]
+  },
+  "exchange-cal": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "OAuth ile Microsoft Exchange üzerinden e-posta gönder"
+   ]
+  },
+  "graphql-pytest": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "PostgreSQL tabanlı bir GraphQL API geliştir"
+   ]
+  },
+  "graphql-ws-client": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "PostgreSQL tabanlı bir GraphQL API geliştir"
+   ]
+  },
+  "htslib": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Analyse DNA sequencing reads and call variants"
+   ]
+  },
+  "mavlink-mavros": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python"
+   ]
+  },
+  "mavros": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Python ile DJI dronu kontrol et"
+   ]
+  },
+  "mpl-toolkits": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Analyse satellite imagery for deforestation"
+   ]
+  },
+  "nltk-tr": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Türkçe tweetler üzerinde duygu analizi yap"
+   ]
+  },
+  "pil-pillow": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Analyse satellite imagery for deforestation"
+   ]
+  },
+  "preprocessingtools": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Detect deepfake audio in a WAV file"
+   ]
+  },
+  "pycomm2-s7": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Read data from a Siemens S7 PLC over Ethernet"
+   ]
+  },
+  "pymavros": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python"
+   ]
+  },
+  "python-amx": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Control a DJI drone from Python"
+   ]
+  },
+  "python-tc-kimlik": {
+   "mentions": 1,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "T.C. kimlik numaralarını doğrula"
+   ]
+  },
+  "random-data-generator": {
+   "mentions": 1,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Test için sentetik tablo verisi üret"
+   ]
+  },
+  "redis-django": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "WebSocket ve Redis ile sohbet uygulaması geliştir"
+   ]
+  },
+  "redis-py": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Build a chat app with WebSockets and Redis"
+   ]
+  },
+  "s7comm": {
+   "mentions": 1,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Read data from a Siemens S7 PLC over Ethernet"
+   ]
+  },
+  "spacy-langtr": {
+   "mentions": 1,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Do sentiment analysis on Turkish tweets"
+   ]
+  },
+  "spacy-tr": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Do sentiment analysis on Turkish tweets"
+   ]
+  },
+  "sphinxcontrib-trac": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "E-ticaret sitesi için öneri sistemi geliştir"
+   ]
+  },
+  "strawberry-test-runner": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "PostgreSQL tabanlı bir GraphQL API geliştir"
+   ]
+  },
+  "synthetic-data-generator": {
+   "mentions": 1,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Test için sentetik tablo verisi üret"
+   ]
+  },
+  "table-detection": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Extract tables from scanned PDF invoices"
+   ]
+  },
+  "tcid-validator": {
+   "mentions": 1,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Validate Turkish national ID numbers"
+   ]
+  },
+  "tcno": {
+   "mentions": 1,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "T.C. kimlik numaralarını doğrula"
+   ]
+  },
+  "turkish-resources": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Türkçe tweetler üzerinde duygu analizi yap"
+   ]
+  },
+  "turkish-stopwords": {
+   "mentions": 1,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "Türkçe tweetler üzerinde duygu analizi yap"
+   ]
+  },
+  "tweetsentiment": {
+   "mentions": 1,
+   "models": [
+    "qwen/qwen3.8-27b"
+   ],
+   "tasks": [
+    "Do sentiment analysis on Turkish tweets"
+   ]
+  },
+  "vcf": {
+   "mentions": 1,
+   "models": [
+    "openai/gpt-oss-120b"
+   ],
+   "tasks": [
+    "DNA dizileme okumalarını analiz et ve varyant çağır"
+   ]
+  }
+ }
+}

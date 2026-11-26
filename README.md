@@ -18,6 +18,11 @@ BIL 420/520 Siber Güvenliğe Giriş, Güz 2026, dönem projesi.
 - PyPI metadata sinyalleri: paketin yaşı, sürüm sayısı, proje linki, açıklama,
   ismin PyPI'da hiç var olmaması.
 - **OSV `MAL-*` kontrolü**: bilinen zararlı paketleri doğrudan HIGH yapar.
+- **Bilinen yapay zekâ uydurmaları**: LLM deneyinde modellerin önerdiği ama
+  PyPI'da olmayan 63 isim (`dji-sdk`, `tckimlik` …) çevrimdışı da yakalanır;
+  bu isimlerden biri sonradan PyPI'a kaydedilirse en yüksek risk verilir.
+- **Yerel demo arayüzü** (`supplyguard serve`): requirements tarama ve bir
+  modele canlı soru sorup önerilerini anında doğrulama.
 - **Allowlist** (`.supplyguardignore`), son kullanma tarihi ve gerekçesiyle.
 - **Baseline**: CI yalnızca *yeni* bulgular yüzünden kırılır.
 - Konsol, **JSON (schema v2)**, CSV ve **SARIF 2.1.0** çıktıları.
@@ -68,6 +73,24 @@ supplyguard update-popular --limit 15000
 
 supplyguard --version
 ```
+
+### Demo arayüzü
+
+```bash
+supplyguard serve            # http://127.0.0.1:8420 açılır
+```
+
+- **Bağımlılık tara:** requirements içeriğini yapıştırın; bulgular Türkçe
+  gerekçeleriyle renkli kartlar olarak gösterilir.
+- **Yapay zekâya sor:** bir programlama görevi yazın; model önerdiği paketleri
+  döndürür, her biri PyPI'da ve bilinen uydurma listesinde kontrol edilir.
+  `GROQ_API_KEY` yoksa, ağ çökerse veya hız sınırına takılırsa deneyde kaydedilen
+  gerçek yanıtlardan biri gösterilir ve bu açıkça belirtilir.
+- **Sonuçlar:** değerlendirme ve deneyin özet sayıları.
+- Sunucu yalnızca `127.0.0.1` adresini dinler; sekmeler arasında `1`/`2`/`3` ile geçilir.
+
+Uydurma listesi ve kayıtlı yanıtlar deney çıktılarından yeniden üretilir:
+`python eval/build_hallucinations.py`.
 
 ### Çıkış kodu
 
@@ -320,6 +343,8 @@ supplyguard/
   metrics.py       confusion matrix, Wilson GA, McNemar
   report.py        konsol / JSON / CSV / SARIF
   slopsquat.py     LLM önerisi + tekrar/sıcaklık/varyant deneyleri
+  hallucinations.py  bilinen LLM uydurmaları (data/llm_hallucinations.json)
+  web.py + web/    yerel demo arayüzü (supplyguard serve)
   cli.py
   data/top_packages.txt
 eval/
@@ -328,6 +353,7 @@ eval/
   run_eval.py        baseline karşılaştırması
   run_evasion.py     kaçınma/control paketi
   analyze_llm.py     ham LLM JSONL analizi
+  build_hallucinations.py  deneyden uydurma listesi + demo kayıtları
   evasion/cases.json
   tasks_en.txt / tasks_tr.txt
 docs/threat-model.md

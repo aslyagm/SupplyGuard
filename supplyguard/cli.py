@@ -186,6 +186,17 @@ def cmd_slopcheck(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_serve(args: argparse.Namespace) -> int:
+    from .web import serve
+
+    try:
+        serve(args.port, open_browser=not args.no_browser)
+    except OSError as exc:
+        print(f"error: could not start the server: {exc}", file=sys.stderr)
+        return 2
+    return 0
+
+
 def cmd_update_popular(args: argparse.Namespace) -> int:
     try:
         n = refresh_popular(args.limit)
@@ -236,6 +247,11 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--append", action="store_true", help="append to an existing --out file")
     c.add_argument("--csv", help="summary CSV (single-shot mode)")
     c.set_defaults(func=cmd_slopcheck)
+
+    w = sub.add_parser("serve", help="local demo web UI (binds to 127.0.0.1)")
+    w.add_argument("--port", type=int, default=8420)
+    w.add_argument("--no-browser", action="store_true", help="do not open a browser tab")
+    w.set_defaults(func=cmd_serve)
 
     u = sub.add_parser("update-popular", help="download the current top PyPI package list")
     u.add_argument("--limit", type=int, default=15000)

@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from typing import Callable, Iterable
 
+from . import hallucinations
 from .parser import normalize
 from .popular import PopularIndex
 from .pypi import PackageInfo
@@ -31,6 +32,12 @@ W_NO_URL = 0.10
 W_NO_SUMMARY = 0.05
 W_NOT_ON_PYPI = 0.15  # name is free: anyone could register it
 
+# Slopsquatting: the name is a known LLM hallucination (see hallucinations.py)
+W_HALLUCINATION = 0.55           # MEDIUM on its own, also offline
+W_HALLUCINATION_REPEATED = 0.15  # suggested >= 3 times or by several models -> HIGH
+W_REGISTERED_LATER = 0.30        # did not exist when suggested, exists now
+REPEATED_MENTIONS = 3
+
 LEVELS = [(0.70, "HIGH"), (0.40, "MEDIUM"), (0.0001, "LOW")]
 LEVEL_ORDER = {"OK": 0, "LOW": 1, "MEDIUM": 2, "HIGH": 3}
 
@@ -47,6 +54,7 @@ class Finding:
     reasons: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     known_malicious: list[str] = field(default_factory=list)
+    llm_mentions: int = 0              # times LLMs suggested this non-existent name
     source_file: str | None = None
     source_line: int | None = None
     suppressed: bool = False
@@ -152,27 +160,32 @@ def assess(
         return f  # it *is* a known popular package
 
     match = closest_popular(name, idx)
-    if match is None:
-        # Even without a name-similarity match, an online lookup can tell us
-        # that the name is not registered: a classic slopsquatting signal.
-        if metadata is not None:
-            info = metadata(name)
-            if info is None:
-                f.warnings.append("PyPI metadata unavailable")
-            elif not info.exists:
-                f.score = W_NOT_ON_PYPI
-                f.level = level_for(f.score)
-                f.reasons.append("not found on PyPI: this exact name is not registered")
-        return f
+    if match is not None:
+        f.target, f.distance, f.typo_types = match
+        f.target_rank = idx.rank.get(f.target) or None
+        f.score += DISTANCE_WEIGHT.get(f.distance, 0)
+        f.reasons.append(
+            f"'{name}' is {f.distance} edit(s) away from popular package '{f.target}'"
+        )
+        for t in f.typo_types:
+            f.score += TYPE_WEIGHT[t]
+            f.reasons.append(f"imitation technique: {t.value}")
 
-    f.target, f.distance, f.typo_types = match
-    f.target_rank = idx.rank.get(f.target) or None
+    known = hallucinations.lookup(name)
+    if known is not None:
+        f.llm_mentions = known.mentions
+        f.score += W_HALLUCINATION
+        f.reasons.append(
+            f"known AI hallucination: LLMs suggested this non-existent package "
+            f"{known.mentions} time(s)"
+        )
+        if known.mentions >= REPEATED_MENTIONS or len(known.models) > 1:
+            f.score += W_HALLUCINATION_REPEATED
+            models = ", ".join(m.split("/")[-1] for m in known.models)
+            f.reasons.append(f"predictable slopsquatting target, suggested by: {models}")
 
-    f.score += DISTANCE_WEIGHT.get(f.distance, 0)
-    f.reasons.append(f"'{name}' is {f.distance} edit(s) away from popular package '{f.target}'")
-    for t in f.typo_types:
-        f.score += TYPE_WEIGHT[t]
-        f.reasons.append(f"imitation technique: {t.value}")
+    if match is None and known is None and metadata is None:
+        return f  # offline and nothing name-based to report
 
     info = metadata(name) if metadata else None
     if metadata is not None and info is None:
@@ -180,8 +193,19 @@ def assess(
     if info is not None:
         if not info.exists:
             f.score += W_NOT_ON_PYPI
-            f.reasons.append("not on PyPI: install will fail, but the name is unclaimed")
-        else:
+            if known is not None:
+                f.reasons.append("still not registered on PyPI: anyone can claim this name")
+            elif match is not None:
+                f.reasons.append("not on PyPI: install will fail, but the name is unclaimed")
+            else:
+                f.reasons.append("not found on PyPI: this exact name is not registered")
+        elif known is not None:
+            f.score += W_REGISTERED_LATER
+            f.reasons.append(
+                "now registered on PyPI although it did not exist when LLMs suggested it: "
+                "likely slopsquatting"
+            )
+        if info.exists and (match is not None or known is not None):
             age = info.age_days()
             if age is not None and age < NEW_PACKAGE_DAYS:
                 f.score += W_NEW

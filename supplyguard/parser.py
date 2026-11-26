@@ -103,6 +103,34 @@ def parse_requirements_detailed(
     return _dedupe(reqs)
 
 
+def parse_requirements_text(text: str, source: str = "<input>") -> list[Requirement]:
+    """Parse pasted requirements text.  ``-r`` includes are ignored (no file access)."""
+    reqs: list[Requirement] = []
+    for lineno, raw in enumerate(text.splitlines(), 1):
+        line = re.sub(r"\s+#.*$", "", raw).strip()
+        if not line or line.startswith("#") or _INCLUDE_RE.match(line):
+            continue
+        egg = re.search(r"#egg=([A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?)", line)
+        if egg:
+            reqs.append(Requirement(egg.group(1), source, lineno))
+            continue
+        if line.startswith("-"):
+            continue
+        if "://" in line:
+            direct = _DIRECT_RE.match(line)
+            if direct:
+                reqs.append(Requirement(direct.group(1), source, lineno))
+            continue
+        match = _NAME_RE.match(line)
+        if not match:
+            continue
+        end = match.end()
+        if end < len(line) and (line[end].isalnum() or line[end] in "_/\\:"):
+            continue
+        reqs.append(Requirement(match.group(1), source, lineno))
+    return _dedupe(reqs)
+
+
 def parse_requirements(path: str | Path) -> list[str]:
     """Return the (raw) package names listed in a requirements file.
 

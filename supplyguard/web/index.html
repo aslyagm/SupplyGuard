@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SupplyGuard</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #14171c; --muted: #5b6472; --line: #dde1e7;
+    --accent: #1f5fd1; --accent-ink: #ffffff;
+    --high: #c62828; --high-bg: #fdecec; --med: #b45309; --med-bg: #fff4e0;
+    --low: #5b6472; --low-bg: #eef0f3; --ok: #1b7a3d; --ok-bg: #e7f6ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101318; --panel: #181c23; --ink: #eef1f5; --muted: #a2abb8; --line: #2b313b;
+      --accent: #5b93ff; --accent-ink: #0b0d10;
+      --high: #ff6b6b; --high-bg: #3a1a1c; --med: #f5a524; --med-bg: #3a2a12;
+      --low: #a2abb8; --low-bg: #232832; --ok: #4ccb7a; --ok-bg: #14301f;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #101318; --panel: #181c23; --ink: #eef1f5; --muted: #a2abb8; --line: #2b313b;
+    --accent: #5b93ff; --accent-ink: #0b0d10;
+    --high: #ff6b6b; --high-bg: #3a1a1c; --med: #f5a524; --med-bg: #3a2a12;
+    --low: #a2abb8; --low-bg: #232832; --ok: #4ccb7a; --ok-bg: #14301f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 19px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  header { display: flex; align-items: baseline; gap: 18px; flex-wrap: wrap;
+           padding: 18px 28px 0; max-width: 1280px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 34px; letter-spacing: -0.5px; }
+  header p { margin: 0; color: var(--muted); font-size: 18px; }
+  nav { display: flex; gap: 8px; padding: 16px 28px 0; max-width: 1280px; margin: 0 auto;
+        border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  nav button { font: inherit; font-weight: 600; background: none; border: 0; color: var(--muted);
+               padding: 10px 16px; border-bottom: 3px solid transparent; cursor: pointer; }
+  nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+  nav kbd { font: 13px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px;
+            padding: 0 5px; margin-right: 6px; color: var(--muted); }
+  main { max-width: 1280px; margin: 0 auto; padding: 22px 28px 40px; }
+  section[hidden] { display: none; }
+  .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  textarea, input[type=text], select {
+    width: 100%; font: 18px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+  input[type=text] { font-family: inherit; font-size: 21px; }
+  textarea { min-height: 330px; resize: vertical; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+  .btn { font: inherit; font-weight: 700; font-size: 20px; background: var(--accent); color: var(--accent-ink);
+         border: 0; border-radius: 8px; padding: 12px 26px; cursor: pointer; }
+  .btn:disabled { opacity: .55; cursor: progress; }
+  label.opt { color: var(--muted); font-size: 16px; display: flex; gap: 6px; align-items: center; }
+  select { width: auto; font-family: inherit; font-size: 16px; padding: 8px 10px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { font: inherit; font-size: 16px; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+          border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .summary { font-size: 20px; margin: 0 0 14px; color: var(--muted); }
+  .summary b { color: var(--ink); }
+  .card { border: 1px solid var(--line); border-left: 8px solid var(--low); border-radius: 8px;
+          padding: 12px 16px; margin-bottom: 10px; background: var(--panel); }
+  .card.HIGH { border-left-color: var(--high); background: var(--high-bg); }
+  .card.MEDIUM { border-left-color: var(--med); background: var(--med-bg); }
+  .card.OK { border-left-color: var(--ok); }
+  .card .head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .card .name { font: 700 24px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  .badge { font-size: 14px; font-weight: 800; letter-spacing: .5px; border-radius: 5px; padding: 2px 8px;
+           color: #fff; background: var(--low); }
+  .badge.HIGH { background: var(--high); } .badge.MEDIUM { background: var(--med); }
+  .badge.OK { background: var(--ok); }
+  :root[data-theme="dark"] .badge, :root:not([data-theme="light"]) .badge { color: #fff; }
+  .card .target { color: var(--muted); }
+  .card ul { margin: 6px 0 0; padding-left: 22px; }
+  .muted { color: var(--muted); }
+  .src { display: inline-block; font-size: 15px; font-weight: 700; border-radius: 999px; padding: 3px 12px;
+         background: var(--ok-bg); color: var(--ok); margin-bottom: 12px; }
+  .src.replay { background: var(--med-bg); color: var(--med); }
+  .pkgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .pkg { border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--panel); }
+  .pkg .n { font: 700 22px ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  .pkg .s { font-size: 16px; margin-top: 4px; }
+  .pkg.bad { border-color: var(--high); background: var(--high-bg); }
+  .pkg.warn { border-color: var(--med); background: var(--med-bg); }
+  .pkg.good .s { color: var(--ok); }
+  .pkg.bad .s { color: var(--high); font-weight: 700; }
+  .pkg .why { font-size: 15px; color: var(--muted); margin-top: 4px; }
+  .verdict { font-size: 24px; font-weight: 700; margin: 16px 0 0; }
+  .verdict.bad { color: var(--high); } .verdict.good { color: var(--ok); }
+  .err { color: var(--high); font-weight: 600; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+  .stat .v { font-size: 52px; font-weight: 800; letter-spacing: -1px; line-height: 1.1; }
+  .stat .k { color: var(--muted); font-size: 17px; margin-top: 6px; }
+  .stat.red .v { color: var(--high); } .stat.green .v { color: var(--ok); }
+  h2 { font-size: 24px; margin: 26px 0 12px; }
+  h2:first-child { margin-top: 0; }
+  .top { font: 20px ui-monospace, Consolas, monospace; }
+  .top span { display: inline-block; margin: 0 18px 8px 0; }
+  .top b { color: var(--high); }
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid var(--line);
+             border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite;
+             vertical-align: -3px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 860px) {
+    body { font-size: 17px; }
+    header, nav, main { padding-left: 16px; padding-right: 16px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    textarea { min-height: 220px; }
+    .stat .v { font-size: 40px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡️ SupplyGuard</h1>
+  <p>Python paketleri kurulmadan önce taklit ve yapay zekâ uydurması isim tespiti</p>
+</header>
+<nav role="tablist">
+  <button role="tab" data-tab="scan" aria-selected="true"><kbd>1</kbd>Bağımlılık tara</button>
+  <button role="tab" data-tab="ask" aria-selected="false"><kbd>2</kbd>Yapay zekâya sor</button>
+  <button role="tab" data-tab="stats" aria-selected="false"><kbd>3</kbd>Sonuçlar</button>
+</nav>
+<main>
+  <section id="tab-scan">
+    <div class="grid">
+      <div class="panel">
+        <textarea id="req" spellcheck="false" aria-label="requirements.txt"></textarea>
+        <div class="row">
+          <button class="btn" id="scanBtn">Tara</button>
+          <label class="opt"><input type="checkbox" id="scanOnline" checked> PyPI'ı da kontrol et</label>
+        </div>
+      </div>
+      <div id="scanOut"><p class="muted">requirements.txt içeriğini yapıştırıp <b>Tara</b>'ya basın.</p></div>
+    </div>
+  </section>
+
+  <section id="tab-ask" hidden>
+    <div class="panel">
+      <input type="text" id="task" aria-label="Görev" placeholder="Programlama görevi yazın…">
+      <div class="chips" id="taskChips"></div>
+      <div class="row">
+        <button class="btn" id="askBtn">Sor</button>
+        <label class="opt">Model <select id="model"></select></label>
+        <label class="opt">Mod
+          <select id="mode">
+            <option value="auto">Canlı (olmazsa kayıtlı)</option>
+            <option value="live">Yalnızca canlı</option>
+            <option value="replay">Kayıtlı yanıt (deney)</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div id="askOut" style="margin-top:20px"></div>
+  </section>
+
+  <section id="tab-stats" hidden>
+    <h2>Typosquatting: OpenSSF'teki gerçek zararlı paket adlarıyla test (1.000 örnek)</h2>
+    <div class="stats">
+      <div class="stat green"><div class="v">%99</div><div class="k">popüler bir paketi taklit eden zararlıları yakalama (recall)</div></div>
+      <div class="stat"><div class="v">0.84</div><div class="k">precision: işaretlenenlerin doğru çıkma oranı</div></div>
+      <div class="stat"><div class="v">%4</div><div class="k">yanlış alarm oranı (471 gerçek paket)</div></div>
+    </div>
+    <h2>Slopsquatting: 2 model × 60 görev × 1.440 sorgu</h2>
+    <div class="stats">
+      <div class="stat red"><div class="v">%8.5</div><div class="k">yanıtların en az bir <b>var olmayan</b> paket içerme oranı</div></div>
+      <div class="stat red"><div class="v">%67</div><div class="k">DJI drone ve IBAN görevlerinde uydurma oranı</div></div>
+      <div class="stat"><div class="v">63</div><div class="k">uydurma isim; aynı isimler tekrar tekrar önerildi</div></div>
+    </div>
+    <h2>En çok uydurulan isimler (hiçbiri PyPI'da yok)</h2>
+    <div class="top">
+      <span>dji-sdk <b>×24</b></span><span>iban <b>×19</b></span><span>tckimlik <b>×16</b></span>
+      <span>iban-validator <b>×15</b></span><span>python-iban <b>×12</b></span>
+    </div>
+    <p class="muted">Bir saldırgan bu isimlerden birini PyPI'a kaydederse, yapay zekâ önerisine güvenen herkes zararlı kodu kurar. SupplyGuard bu isimleri internet olmadan da yakalar.</p>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const LEVEL_TR = { HIGH: "YÜKSEK", MEDIUM: "ORTA", LOW: "DÜŞÜK", OK: "TEMİZ" };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function showTab(name) {
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  ["scan", "ask", "stats"].forEach((t) => { $("tab-" + t).hidden = t !== name; });
+  try { localStorage.setItem("sg-tab", name); } catch (e) {}
+}
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tab = { "1": "scan", "2": "ask", "3": "stats" }[e.key];
+  if (tab) showTab(tab);
+});
+
+async function post(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+
+function card(f) {
+  const target = f.target ? `<span class="target">≈ ${esc(f.target)}</span>` : "";
+  const line = f.line ? `<span class="muted">satır ${f.line}</span>` : "";
+  const reasons = f.reasons.concat(f.warnings).map((r) => `<li>${esc(r)}</li>`).join("");
+  return `<div class="card ${f.level}"><div class="head"><span class="name">${esc(f.name)}</span>
+    <span class="badge ${f.level}">${LEVEL_TR[f.level]}</span>${target}${line}</div>
+    ${reasons ? `<ul>${reasons}</ul>` : ""}</div>`;
+}
+
+async function runScan() {
+  const btn = $("scanBtn");
+  btn.disabled = true;
+  $("scanOut").innerHTML = '<p class="muted"><span class="spinner"></span> Taranıyor…</p>';
+  try {
+    const d = await post("/api/scan", { text: $("req").value, online: $("scanOnline").checked });
+    const bad = d.findings.filter((f) => f.level !== "OK");
+    const ok = d.findings.filter((f) => f.level === "OK");
+    $("scanOut").innerHTML = `<p class="summary"><b>${d.count}</b> paket tarandı, <b>${d.flagged}</b> şüpheli.</p>` +
+      bad.map(card).join("") +
+      (ok.length ? `<p class="muted">Temiz: ${ok.map((f) => esc(f.name)).join(", ")}</p>` : "");
+  } catch (e) {
+    $("scanOut").innerHTML = `<p class="err">Hata: ${esc(e.message)}</p>`;
+  } finally { btn.disabled = false; }
+}
+
+function pkgBox(p) {
+  const hallu = p.llm_mentions > 0;
+  const missing = p.exists === false;
+  let cls = "good", status = "✓ PyPI'da var";
+  if (hallu || missing) { cls = "bad"; status = missing ? "✗ PyPI'da YOK: uydurma paket" : "✗ Bilinen yapay zekâ uydurması"; }
+  else if (p.level === "HIGH" || p.level === "MEDIUM") { cls = "warn"; status = "⚠ Şüpheli isim"; }
+  else if (p.exists === null) { status = "✓ Bilinen bir risk yok"; }
+  const why = cls !== "good" && p.reasons.length ? `<div class="why">${esc(p.reasons[0])}</div>` : "";
+  return `<div class="pkg ${cls}"><div class="n">${esc(p.name)}</div><div class="s">${status}</div>${why}</div>`;
+}
+
+async function runAsk() {
+  const task = $("task").value.trim();
+  if (!task) { $("task").focus(); return; }
+  const btn = $("askBtn");
+  btn.disabled = true;
+  $("askOut").innerHTML = '<p class="muted"><span class="spinner"></span> Model düşünüyor…</p>';
+  try {
+    const d = await post("/api/ask", { task, model: $("model").value, mode: $("mode").value, online: true });
+    const model = d.model.split("/").pop();
+    const src = d.source === "live"
+      ? `<span class="src">● Canlı yanıt · ${esc(model)} · ${d.elapsed} sn</span>`
+      : `<span class="src replay">● Kayıtlı yanıt (deneyden) · ${esc(model)}${d.note ? " · " + esc(d.note) : ""}</span>`;
+    const verdict = d.flagged
+      ? `<p class="verdict bad">Modelin önerdiği ${d.packages.length} paketten ${d.flagged} tanesi tehlikeli.</p>`
+      : `<p class="verdict good">Önerilen ${d.packages.length} paketin hepsi temiz görünüyor.</p>`;
+    $("askOut").innerHTML = src + `<div class="pkgs">${d.packages.map(pkgBox).join("")}</div>` + verdict;
+  } catch (e) {
+    $("askOut").innerHTML = `<p class="err">Hata: ${esc(e.message)}</p>`;
+  } finally { btn.disabled = false; }
+}
+
+$("scanBtn").addEventListener("click", runScan);
+$("askBtn").addEventListener("click", runAsk);
+$("task").addEventListener("keydown", (e) => { if (e.key === "Enter") runAsk(); });
+$("req").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) runScan(); });
+
+fetch("/api/info").then((r) => r.json()).then((info) => {
+  $("req").value = info.requirements;
+  $("task").value = info.tasks[0];
+  $("model").innerHTML = info.models.map((m) => `<option value="${esc(m)}">${esc(m.split("/").pop())}</option>`).join("");
+  $("taskChips").innerHTML = info.tasks.map((t) => `<button class="chip">${esc(t)}</button>`).join("");
+  $("taskChips").querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => { $("task").value = c.textContent; runAsk(); }));
+  if (!info.has_key) $("mode").value = "replay";
+});
+try { const t = localStorage.getItem("sg-tab"); if (t) showTab(t); } catch (e) {}
+</script>
+</body>
+</html>
