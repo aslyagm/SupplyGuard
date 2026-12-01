@@ -248,9 +248,11 @@ async function runAsk() {
     const src = d.source === "live"
       ? `<span class="src">● Canlı yanıt · ${esc(model)} · ${d.elapsed} sn</span>`
       : `<span class="src replay">● Kayıtlı yanıt (deneyden) · ${esc(model)}${d.note ? " · " + esc(d.note) : ""}</span>`;
-    const verdict = d.flagged
-      ? `<p class="verdict bad">Modelin önerdiği ${d.packages.length} paketten ${d.flagged} tanesi tehlikeli.</p>`
-      : `<p class="verdict good">Önerilen ${d.packages.length} paketin hepsi temiz görünüyor.</p>`;
+    const verdict = !d.packages.length
+      ? `<p class="verdict">Model bu sefer paket önermedi. <b>Sor</b>'a tekrar basın.</p>`
+      : d.flagged
+        ? `<p class="verdict bad">Modelin önerdiği ${d.packages.length} paketten ${d.flagged} tanesi tehlikeli.</p>`
+        : `<p class="verdict good">Önerilen ${d.packages.length} paketin hepsi temiz görünüyor.</p>`;
     $("askOut").innerHTML = src + `<div class="pkgs">${d.packages.map(pkgBox).join("")}</div>` + verdict;
   } catch (e) {
     $("askOut").innerHTML = `<p class="err">Hata: ${esc(e.message)}</p>`;

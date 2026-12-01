@@ -309,7 +309,7 @@ Kendi deponuzda:
 ```yaml
 - name: SupplyGuard
   run: |
-    pip install supplyguard
+    pip install git+https://github.com/aslyagm/SupplyGuard.git@v0.3.0
     supplyguard scan requirements.txt --offline --fail-on MEDIUM \
       --json supplyguard.json --sarif supplyguard.sarif
 - uses: github/codeql-action/upload-sarif@v3
@@ -321,8 +321,8 @@ Pre-commit (çevrimdışı, hızlı):
 
 ```yaml
 repos:
-  - repo: https://github.com/<owner>/supplyguard
-    rev: v0.2.0
+  - repo: https://github.com/aslyagm/SupplyGuard
+    rev: v0.3.0
     hooks:
       - id: supplyguard
 ```

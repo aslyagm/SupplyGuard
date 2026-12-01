@@ -1,8 +1,8 @@
 # Example configuration for using SupplyGuard in another repository:
 #
 #   repos:
-#     - repo: https://github.com/<owner>/supplyguard
-#       rev: v0.2.0
+#     - repo: https://github.com/aslyagm/SupplyGuard
+#       rev: v0.3.0
 #       hooks:
 #         - id: supplyguard
 #
