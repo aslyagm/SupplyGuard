@@ -158,9 +158,9 @@
   <section id="tab-stats" hidden>
     <h2>Typosquatting: OpenSSF'teki gerçek zararlı paket adlarıyla test (1.000 örnek)</h2>
     <div class="stats">
-      <div class="stat green"><div class="v">%99</div><div class="k">popüler bir paketi taklit eden zararlıları yakalama (recall)</div></div>
-      <div class="stat"><div class="v">0.84</div><div class="k">precision: işaretlenenlerin doğru çıkma oranı</div></div>
-      <div class="stat"><div class="v">%4</div><div class="k">yanlış alarm oranı (471 gerçek paket)</div></div>
+      <div class="stat green"><div class="v">%99</div><div class="k">eşleştiricinin popüler bir pakete benzettiği 102 zararlıda yakalama; 1.000 ismin tümünde %10</div></div>
+      <div class="stat"><div class="v">151 / 882</div><div class="k">yanlış alarm: SupplyGuard / düz Levenshtein ≤2 (yakalama: 101 / 179)</div></div>
+      <div class="stat"><div class="v">%3</div><div class="k">yanlış alarm oranı (5.036 gerçek paket; %95 GA: %2,6–3,5)</div></div>
     </div>
     <h2>Slopsquatting: 2 model × 60 görev × 1.440 sorgu</h2>
     <div class="stats">

@@ -152,7 +152,7 @@ Hiçbir kaynak yazma izni gerektirmez; hiçbir paket indirilmez.
 
 - `python -m pytest -q`: ayrıştırıcı, skorlama, allowlist, baseline, OSV
   (mock'lu), rapor/SARIF ve CLI testleri.
-- `python eval/run_eval.py`: 1.000 zararlı + 471 meşru isim üzerinde
+- `python eval/run_eval.py`: 1.000 zararlı + 5.036 meşru isim üzerinde
   precision/recall/FPR ve Levenshtein/Damerau baseline karşılaştırması.
 - `python eval/run_evasion.py`: 26 kaçınma/control vakası.
 - `python eval/analyze_llm.py`: LLM deneylerinin ham JSONL çıktısını doğrular.

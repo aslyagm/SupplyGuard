@@ -167,42 +167,51 @@ flowchart LR
   veri setinden çıkarıp recall'ı yapay olarak şişiriyordu. Artık yapılmıyor.
 - **Negatifler:** `eval/benign_names.txt` — PyPI simple index'ten rastgele
   örneklenen, 15k referans ve zararlı isimler dışında kalan, metadata'sı
-  doğrulanmış **471 gerçek proje**.
+  doğrulanmış **5.036 gerçek proje** (5.400 rastgele isimden).
 - **Zor negatifler:** `eval/benign_pairs.csv` yalnızca bağlam için raporlanır;
   içindeki 13 ismin tamamı 15k listesinde olduğu için ana negatif seti değildir.
 
-### Sonuçlar (çevrimdışı, 1.000 pozitif + 471 negatif, eşik MEDIUM)
+### Sonuçlar (çevrimdışı, 1.000 pozitif + 5.036 negatif, eşik MEDIUM)
 
-| Yöntem | Precision [%95 GA] | Recall [%95 GA] | FPR [%95 GA] | F1 |
-|---|---|---|---|---|
-| Levenshtein ≤ 1 | 0.81 [0.72–0.87] | 0.08 [0.06–0.10] | 0.04 [0.03–0.06] | 0.14 |
-| Levenshtein ≤ 2 | 0.68 [0.62–0.73] | 0.18 [0.16–0.20] | 0.18 [0.15–0.22] | 0.28 |
-| Damerau ≤ 1 | 0.84 [0.76–0.89] | 0.10 [0.09–0.12] | 0.04 [0.03–0.06] | 0.18 |
-| Damerau ≤ 2 | 0.68 [0.62–0.73] | 0.18 [0.16–0.20] | 0.18 [0.15–0.22] | 0.28 |
-| **SupplyGuard ≥ MEDIUM** | **0.84 [0.77–0.90]** | **0.10 [0.08–0.12]** | **0.04 [0.03–0.06]** | **0.18** |
+| Yöntem | Precision [%95 GA] | Recall [%95 GA] | FPR [%95 GA] | F1 | Yanlış alarm |
+|---|---|---|---|---|---|
+| Levenshtein ≤ 1 | 0.31 [0.25–0.36] | 0.08 [0.06–0.10] | 0.04 [0.03–0.04] | 0.13 | 179 |
+| Levenshtein ≤ 2 | 0.17 [0.15–0.19] | 0.18 [0.16–0.20] | 0.18 [0.16–0.19] | 0.17 | 882 |
+| Damerau ≤ 1 | 0.36 [0.31–0.42] | 0.10 [0.09–0.12] | 0.04 [0.03–0.04] | 0.16 | 184 |
+| Damerau ≤ 2 | 0.17 [0.15–0.19] | 0.18 [0.16–0.20] | 0.18 [0.17–0.19] | 0.17 | 890 |
+| **SupplyGuard ≥ MEDIUM** | **0.40 [0.34–0.46]** | **0.10 [0.08–0.12]** | **0.030 [0.026–0.035]** | **0.16** | **151** |
+
+**Negatif set neden büyütüldü:** İlk sürümde 471 negatif vardı (FPR 19/471 =
+0.040 [0.03–0.06], precision 0.84). Küçük set FPR aralığını geniş bırakıyordu.
+Precision'ın 0.84'ten 0.40'a inmesi dedektör değişikliğinden değil, negatif /
+pozitif oranının 0.5'ten 5'e çıkmasından kaynaklanır; precision bu orana bağlıdır,
+recall ve FPR değildir. Bu yüzden ana ölçüt FPR'dir.
 
 **Kapsam tanılaması:** 1.000 zararlı ismin yalnızca 102'si popüler bir hedefe
-benziyor. SupplyGuard bu temsil edilebilir alt kümede **0.99 [0.95–1.00]**
-recall'a sahiptir. Tam setteki düşük recall, yöntemin başarısızlığından çok
-zararlı isimlerin çoğunun rastgele/uydurma olmasından kaynaklanır; bu isimleri
-yalnızca OSV gibi bir kara liste yakalayabilir.
+benziyor; SupplyGuard bunların **0.99 [0.95–1.00]**'ını işaretliyor. Bu alt
+kümeyi dedektörün kendi eşleştiricisi belirlediği için 0.99 genel başarı değil,
+kapsam ölçüsüdür. Tam sette recall 0.10'dur; kalan isimleri isim benzerliği
+yakalayamaz, OSV gibi bir kara liste gerekir.
 
-**McNemar (SupplyGuard vs Levenshtein ≤ 2):** b=78, c=65, p=0.3156. Bu örneklemde
-fark istatistiksel olarak anlamlı değildir; SupplyGuard'ın avantajı aynı FPR'de
-taklit türünü ve gerekçesini üretmesi, deterministik olması ve metadata/OSV
-sinyallerini birleştirebilmesidir.
+**Baseline karşılaştırması:** Levenshtein ≤ 2'ye göre yanlış alarm 882'den 151'e
+iner, yakalanan zararlı da 179'dan 101'e. Damerau ≤ 1 ile fark küçüktür (184'e
+karşı 151 yanlış alarm, 103'e karşı 101 yakalama). McNemar (Levenshtein ≤ 2):
+b=78, c=731, p<0.001; bu test toplam doğruluğu karşılaştırır ve negatiflerin
+çokluğundan güçlü biçimde etkilenir (471 negatifle p=0.32 idi).
 
-**Eşik taraması:** puan eşiği 0.50'ye çekilirse precision 0.91, FPR 0.02 olur
-(recall 0.09). Varsayılan MEDIUM eşiği (0.40) substitution ve uzun affix
-sinyallerini de kapsamak için bilinçli olarak daha geniştir; sıkı CI için
-`--fail-on HIGH` veya `--fail-on MEDIUM` ile birlikte baseline kullanın.
+**Eşik taraması:** puan eşiği 0.50'ye çekilirse precision 0.53, FPR 0.02 olur
+(recall 0.09). Sıkı CI için `--fail-on` ile birlikte baseline kullanın.
 Tam tarama tablosu `eval/run_eval.py --sweep` çıktısındadır.
+
+Sınırlama: negatifler elle incelenmedi; rastgele PyPI paketleri arasında henüz
+bildirilmemiş zararlı paketler bulunabilir. Test yalnızca isme bakar, PyPI
+metadata sinyallerinin katkısı ölçülmedi.
 
 ### Yeniden üretme
 
 ```bash
 python eval/fetch_openssf.py                    # OSV PyPI dump -> malicious_names.txt
-python eval/build_benign.py --sample 500 --seed 420 --verify
+python eval/build_benign.py --sample 5400 --seed 420 --verify
 python eval/run_eval.py --sweep --json eval/results/eval.json
 python eval/run_evasion.py --json eval/results/evasion.json
 ```

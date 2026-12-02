@@ -147,7 +147,7 @@ def main() -> None:
     ap.add_argument("--benign", default=str(HERE / "benign_names.txt"))
     ap.add_argument("--hard", default=str(HERE / "benign_pairs.csv"))
     ap.add_argument("--limit-pos", type=int, default=1000)
-    ap.add_argument("--limit-neg", type=int, default=500)
+    ap.add_argument("--limit-neg", type=int, default=None, help="default: all")
     ap.add_argument("--all", action="store_true", help="do not sample")
     ap.add_argument("--seed", type=int, default=420)
     ap.add_argument("--sweep", action="store_true")

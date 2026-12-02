@@ -6,7 +6,7 @@ from the PyPI simple index, excludes the reference list and known malicious
 names, and (optionally) verifies that each sampled project has minimal
 metadata.
 
-    python eval/build_benign.py --sample 500 --seed 420 --verify
+    python eval/build_benign.py --sample 5400 --seed 420 --verify
 
 The generated file is committed so the evaluation runs offline and is
 reproducible; re-run this only when you intentionally refresh the sample.
@@ -16,11 +16,14 @@ from __future__ import annotations
 
 import argparse
 import html
+import http.client
 import random
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
@@ -62,6 +65,19 @@ def names_from_top(start_rank: int, end_rank: int, timeout: float) -> list[str]:
     return [normalize(r["project"]) for r in rows[start_rank - 1:end_rank]]
 
 
+def fetch_with_retry(name: str, attempts: int = 4) -> pypi.PackageInfo | None:
+    """Like pypi.fetch, but a transient failure must not silently drop a name."""
+    for attempt in range(attempts):
+        try:
+            info = pypi.fetch(name, timeout=20.0)
+        except (OSError, http.client.HTTPException, ValueError):
+            info = None
+        if info is not None:
+            return info
+        time.sleep(2**attempt)
+    return None
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", choices=["simple", "top"], default="simple")
@@ -70,6 +86,7 @@ def main() -> None:
     ap.add_argument("--start-rank", type=int, default=5001)
     ap.add_argument("--end-rank", type=int, default=15000)
     ap.add_argument("--verify", action="store_true", help="require summary or project URL")
+    ap.add_argument("--workers", type=int, default=8, help="parallel PyPI lookups")
     ap.add_argument("--out", default=str(HERE / "benign_names.txt"))
     ap.add_argument("--malicious", default=str(HERE / "malicious_names.txt"))
     ap.add_argument("--timeout", type=float, default=120.0)
@@ -99,13 +116,19 @@ def main() -> None:
     selected = sorted(rng.sample(pool, min(args.sample, len(pool))))
 
     if args.verify:
-        verified = []
-        for i, name in enumerate(selected, 1):
-            info = pypi.fetch(name)
-            if info is not None and info.exists and (info.summary or info.has_project_url):
-                verified.append(name)
-            if i % 50 == 0:
-                print(f"  verified {i}/{len(selected)} ...", file=sys.stderr)
+        verified, unknown = [], []
+        with ThreadPoolExecutor(args.workers) as pool_exec:
+            for i, (name, info) in enumerate(
+                zip(selected, pool_exec.map(fetch_with_retry, selected)), 1
+            ):
+                if info is None:
+                    unknown.append(name)
+                elif info.exists and (info.summary or info.has_project_url):
+                    verified.append(name)
+                if i % 250 == 0:
+                    print(f"  checked {i}/{len(selected)} ...", file=sys.stderr, flush=True)
+        if unknown:
+            print(f"warning: {len(unknown)} lookups failed: {unknown[:10]}", file=sys.stderr)
         selected = verified
 
     header = (
