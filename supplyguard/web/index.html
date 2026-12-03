@@ -103,6 +103,11 @@
              border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite;
              vertical-align: -3px; }
   @keyframes spin { to { transform: rotate(360deg); } }
+  #cues { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); color: var(--muted);
+          border-top: 1px solid var(--line); padding: 8px 28px; font-size: 16px; line-height: 1.5; }
+  #cues[hidden] { display: none; }
+  #cues span + span::before { content: "→"; margin: 0 8px; color: var(--accent); }
+  body.cues main { padding-bottom: 110px; }
   @media (max-width: 860px) {
     body { font-size: 17px; }
     header, nav, main { padding-left: 16px; padding-right: 16px; }
@@ -176,12 +181,31 @@
     <p class="muted">Bir saldırgan bu isimlerden birini PyPI'a kaydederse, yapay zekâ önerisine güvenen herkes zararlı kodu kurar. SupplyGuard bu isimleri internet olmadan da yakalar.</p>
   </section>
 </main>
+<aside id="cues" aria-label="Konuşma hatırlatıcıları" hidden></aside>
 <script>
 const $ = (id) => document.getElementById(id);
 const LEVEL_TR = { HIGH: "YÜKSEK", MEDIUM: "ORTA", LOW: "DÜŞÜK", OK: "TEMİZ" };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// Presenter keywords, off by default; press H to show or hide them.
+const CUES = {
+  scan: ["2 risk: typo / slop", "kurulumdan önce", "TARA", "15 bin popüler paket", "taklit türü",
+         "PyPI bilgileri + puan", "yanlış alarm %18 / %3", "bedel: yakalama %18 / %10", "geri bildirim: 471 / 5.036"],
+  ask: ["T.C. kimlik", "kırmızı: PyPI'da yok", "herkes kaydedebilir", "2 model, 60 görev, 1.440 sorgu",
+        "tekrar: dji-sdk 24, tckimlik 16", "tahmin edilebilir", "uydurma listesi"],
+  stats: ["%8,5", "İngilizce DJI + IBAN: %67", "dikkatli prompt: %9,6 / %7,4", "sınır: 102 isim, %99 genel başarı değil",
+          "OSV", "standart kütüphane", "komut satırı + GitHub Actions", "teşekkür, sorular"],
+};
+let cuesOn = false;
+function setCues(on) {
+  cuesOn = on;
+  $("cues").hidden = !on;
+  document.body.classList.toggle("cues", on);
+  try { localStorage.setItem("sg-cues", on ? "1" : ""); } catch (e) {}
+}
+
 function showTab(name) {
+  $("cues").innerHTML = CUES[name].map((c) => `<span>${esc(c)}</span>`).join("");
   document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
   ["scan", "ask", "stats"].forEach((t) => { $("tab-" + t).hidden = t !== name; });
   try { localStorage.setItem("sg-tab", name); } catch (e) {}
@@ -191,6 +215,7 @@ document.addEventListener("keydown", (e) => {
   if (e.target.matches("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
   const tab = { "1": "scan", "2": "ask", "3": "stats" }[e.key];
   if (tab) showTab(tab);
+  else if (e.key.toLowerCase() === "h" && !e.repeat) setCues(!cuesOn);
 });
 
 async function post(url, body) {
@@ -272,7 +297,10 @@ fetch("/api/info").then((r) => r.json()).then((info) => {
   $("taskChips").querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => { $("task").value = c.textContent; runAsk(); }));
   if (!info.has_key) $("mode").value = "replay";
 });
-try { const t = localStorage.getItem("sg-tab"); if (t) showTab(t); } catch (e) {}
+let savedTab = null, savedCues = false;
+try { savedTab = localStorage.getItem("sg-tab"); savedCues = !!localStorage.getItem("sg-cues"); } catch (e) {}
+showTab(savedTab in CUES ? savedTab : "scan");
+setCues(savedCues);
 </script>
 </body>
 </html>
